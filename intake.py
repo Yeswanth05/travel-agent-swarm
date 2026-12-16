@@ -39,6 +39,46 @@ def currency_code(text):
     return text.upper()
 
 
+# Starting values for the web form (and a sensible example). The user overwrites them.
+DEFAULT_TRIP = {
+    "origin": "London", "destination": "Barcelona",
+    "start_date": "2027-04-05", "end_date": "2027-04-08",
+    "currency": "GBP", "budget": 2500,
+    "travellers": {"infants": 0, "children": 2, "teens": 0, "adults": 2, "seniors": 0},
+    "transport_preference": "no preference", "stay_preference": "apartment",
+    "diet": "one child has a peanut allergy", "interests": "beaches, hands-on museums",
+    "pace": "relaxed",
+}
+
+
+def validate_trip(data):
+    """Clean trip details from the web form. Raises ValueError with a readable message."""
+    text = lambda key: str(data.get(key, "")).strip()
+    for key, label in (("origin", "Origin"), ("destination", "Destination")):
+        if not text(key):
+            raise ValueError(f"{label} is required (use 'suggest' to let the agents pick).")
+    try:
+        start, end = date.fromisoformat(text("start_date")), date.fromisoformat(text("end_date"))
+    except ValueError:
+        raise ValueError("Enter both dates.")
+    if end < start:
+        raise ValueError("The end date is before the start date.")
+    travellers = {g: head_count(str(data.get("travellers", {}).get(g) or 0)) for g in AGE_GROUPS}
+    if not sum(travellers.values()):
+        raise ValueError("Add at least one traveller.")
+    return {
+        "origin": text("origin"), "destination": text("destination"),
+        "start_date": start.isoformat(), "end_date": end.isoformat(),
+        "currency": currency_code(text("currency")),
+        "budget": positive_number(text("budget") or "0"),
+        "travellers": travellers,
+        "transport_preference": text("transport_preference") or "no preference",
+        "stay_preference": text("stay_preference") or "no preference",
+        "diet": text("diet") or "none", "interests": text("interests") or "a mix",
+        "pace": text("pace") or "balanced",
+    }
+
+
 def collect_trip():
     trip = {
         "origin": ask("Where are you travelling from?"),

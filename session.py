@@ -9,9 +9,23 @@ from settings import OUTPUT_DIR, SESSION_BUDGET_CENTS, load_ids
 TOOL_USE = ("agent.tool_use", "agent.mcp_tool_use", "agent.custom_tool_use")
 
 
+def terminal_emit(kind, text):
+    if kind == "message":
+        print(f"\n{text}\n", flush=True)
+    else:
+        label = {"started": "[started]  ", "task": "[task  ->] ", "reply": "[<- reply] ",
+                 "error": "[error]    "}[kind]
+        print(f"  {label}{text}", flush=True)
+
+
 class TripSession:
-    def __init__(self, client, title, approve=lambda call: False):
-        """approve(call) decides tool calls the server pauses on. By default they are denied."""
+    def __init__(self, client, title, approve=lambda call: False, emit=None):
+        """approve(call) decides tool calls the server pauses on. By default they are denied.
+
+        emit(kind, text) receives progress: kind is started, task, reply, message or error.
+        By default it prints to the terminal.
+        """
+        self.emit = emit or terminal_emit
         ids = load_ids()
         if not ids.get("environment") or "coordinator" not in ids["agents"]:
             raise SystemExit("Run python create_agents.py first.")
@@ -56,7 +70,7 @@ class TripSession:
             except anthropic.APIError as error:
                 if getattr(error, "status_code", None) in (400, 401, 403, 404):
                     raise
-                print(f"  (connection lost, reconnecting: {error})")
+                self.emit("error", f"connection lost, reconnecting: {error}")
             time.sleep(1)
         return "timeout"
 
@@ -67,21 +81,21 @@ class TripSession:
         kind = event.type
         if kind == "session.thread_created":
             self.threads_started.append(event.agent_name)
-            print(f"  [started]  {event.agent_name}", flush=True)
+            self.emit("started", event.agent_name)
         elif kind == "agent.thread_message_sent":
-            print(f"  [task  ->] {event.to_agent_name}", flush=True)
+            self.emit("task", event.to_agent_name)
         elif kind == "agent.thread_message_received":
-            print(f"  [<- reply] {event.from_agent_name}", flush=True)
+            self.emit("reply", event.from_agent_name)
         elif kind == "agent.message":
             for block in event.content:
                 if block.type == "text":
-                    print(f"\n{block.text}\n", flush=True)
+                    self.emit("message", block.text)
         elif kind in TOOL_USE and event.evaluated_permission == "ask" and event.id not in self.closed:
             result = "allow" if self.approve(event) else "deny"
             self.client.beta.sessions.events.send(self.id, events=[{
                 "type": "user.tool_confirmation", "tool_use_id": event.id, "result": result}])
         elif kind == "session.error":
-            print(f"  [error]    {event.error.message}", flush=True)
+            self.emit("error", event.error.message)
         elif kind == "session.status_idle" and event.stop_reason.type != "requires_action":
             if getattr(event, "stop_details", None):
                 return event.stop_details.type
