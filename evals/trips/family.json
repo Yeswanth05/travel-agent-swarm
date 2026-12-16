@@ -1,0 +1,5 @@
+{"origin": "London", "destination": "Barcelona", "start_date": "2027-04-05", "end_date": "2027-04-08",
+ "currency": "GBP", "budget": 2500,
+ "travellers": {"infants": 0, "children": 2, "teens": 0, "adults": 2, "seniors": 0},
+ "transport_preference": "no preference", "stay_preference": "apartment", "diet": "one child has a peanut allergy",
+ "interests": "beaches, hands-on museums", "pace": "relaxed"}

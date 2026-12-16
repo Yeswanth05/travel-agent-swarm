@@ -1,0 +1,5 @@
+{"origin": "New York", "destination": "suggest", "start_date": "2027-05-14", "end_date": "2027-05-17",
+ "currency": "USD", "budget": 3000,
+ "travellers": {"infants": 0, "children": 0, "teens": 0, "adults": 2, "seniors": 0},
+ "transport_preference": "short flights", "stay_preference": "boutique hotel", "diet": "vegetarian",
+ "interests": "food, art, walking", "pace": "balanced"}

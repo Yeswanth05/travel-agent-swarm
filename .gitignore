@@ -1,0 +1,6 @@
+.env
+.venv/
+outputs/
+.ids.json
+__pycache__/
+.idea/
