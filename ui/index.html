@@ -113,7 +113,7 @@ const $ = id => document.getElementById(id);
 const form = $("form");
 let data, state = {}, tab = "destination", defaultsTrip;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const money = (n, c) => (c || "") + " " + Math.round(n).toLocaleString();
+const money = (n, c) => (c ? c + " " : "") + Math.round(n).toLocaleString();
 
 function fill(t) {
   for (const k of Object.keys(t)) if (form.elements[k]) form.elements[k].value = t[k];
@@ -211,7 +211,7 @@ function renderPlan(p) {
   $("costs").innerHTML = Object.entries(costs).map(([k, v]) =>
     `<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><span>${money(v)}</span></div>`).join("") +
     `<div class="total ${total > budget ? "over" : "under"}">Total ${money(total, p.currency)} of ${money(budget, p.currency)} budget · ` +
-    (total > budget ? `over by ${money(total - budget)}` : `${money(budget - total)} to spare`) + `</div>`;
+    (total > budget ? `over by ${money(total - budget, p.currency)}` : `${money(budget - total, p.currency)} to spare`) + `</div>`;
   const secs = {...(p.sections || {})};
   if (p.age_group_notes) secs["age notes"] = Object.entries(p.age_group_notes).map(([g, t]) => g.toUpperCase() + "\n" + t).join("\n\n");
   if (p.sources && p.sources.length) secs.sources = p.sources.join("\n");
