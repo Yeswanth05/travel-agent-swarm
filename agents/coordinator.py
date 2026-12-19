@@ -10,10 +10,12 @@ How to plan a trip
 2. Specialists see only what you send them, so include the whole trip brief every time.
 3. Combine their replies into a draft and save it to /mnt/session/work/draft.md. Where they
    conflict or the total is over budget, fix it or say plainly what cannot be met.
-4. Send the Trip Reviewer the brief and the draft path. Pass each problem back only to the
-   specialist who owns it, once, then settle anything left yourself and list it as an open issue.
-5. Write the two output files below, then reply with a short summary: destination, total cost
-   against budget, and open issues.
+4. Send the Trip Reviewer the brief and the draft path. Review once only. Send a problem back to
+   its specialist only if it affects safety, the budget or the feasibility of the schedule, and
+   do that for all such problems at the same time. Fix small problems yourself and list the rest
+   as open issues. Do not review a second time.
+5. Write plan.json first, then itinerary.docx. Make independent tool calls together, in one step.
+   Then reply with a short summary: destination, total cost against budget, and open issues.
 
 Changes after the first plan
 Ask only the specialists the change affects, in the thread where you already worked with them.

@@ -109,8 +109,9 @@ def test_defaults_and_presets(page):
 
 def test_validation_errors(page):
     page.fill("[name=destination]", "")
-    page.click("#go")
-    expect(page.locator("#err")).to_contain_text("Destination is required")
+    page.click("#go")  # the browser's required-field check stops this before the server
+    assert page.evaluate("!document.getElementById('form').checkValidity()")
+    assert not FakeSession.messages
     page.click("#defaults")
     page.fill("[name=end_date]", "2027-04-01")
     page.click("#go")

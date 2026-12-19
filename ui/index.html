@@ -5,115 +5,268 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel Planner</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --mute:#6b7685; --line:#e3e7ee;
-          --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; }
+  :root { --bg:#f4f6fa; --card:#fff; --ink:#18212f; --mute:#5b6678; --line:#dde3ec; --soft:#eef2f8;
+          --accent:#2457d6; --accent-ink:#fff; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --r:12px; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#12161c; --card:#1a2029; --ink:#e8ecf2; --mute:#97a1b0; --line:#2a323e; --accent:#60a5fa; }
+    :root { --bg:#10141b; --card:#192029; --ink:#eef1f6; --mute:#a2adbd; --line:#2b3544; --soft:#212b38;
+            --accent:#6ea0ff; --accent-ink:#0b1220; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; }
   }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:16px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; align-items:baseline; gap:12px; }
-  header h1 { font-size:18px; margin:0; } header span { color:var(--mute); font-size:13px; }
-  main { display:grid; grid-template-columns:340px 1fr; gap:20px; padding:20px 24px; max-width:1300px; margin:auto; }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 12px; }
-  label { display:block; font-size:12px; color:var(--mute); margin:10px 0 3px; }
-  input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); font:inherit; }
-  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .row3 { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
-  .row3 label { font-size:11px; }
-  button { padding:9px 14px; border-radius:7px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; width:100%; margin-top:14px; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .link { background:none; border:none; color:var(--accent); padding:0; font-size:12px; }
-  .agents { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-  .agent { border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; }
-  .agent small { display:block; color:var(--mute); }
-  .agent.working { border-color:var(--warn); } .agent.working small { color:var(--warn); }
-  .agent.done { border-color:var(--ok); } .agent.done small { color:var(--ok); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--line); margin-right:6px; }
+  body { margin:0; font:16px/1.6 system-ui,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:18px 28px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:22px; margin:0; } header p { margin:2px 0 0; color:var(--mute); font-size:15px; }
+  main { display:grid; grid-template-columns:380px minmax(0,1fr); gap:24px; padding:24px 28px; max-width:1360px; margin:auto; align-items:start; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; padding:16px; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px; margin-bottom:20px; }
+  h2 { font-size:18px; margin:0 0 14px; }
+  h3 { font-size:14px; margin:0 0 4px; color:var(--mute); font-weight:600; }
+  fieldset { border:0; padding:0; margin:0 0 18px; }
+  legend { font-weight:700; font-size:15px; padding:0; margin-bottom:6px; }
+  label { display:block; font-size:14px; font-weight:500; margin:12px 0 4px; }
+  .hint { display:block; color:var(--mute); font-size:13px; font-weight:400; }
+  input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; min-height:42px; }
+  input:focus, select:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:1px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; }
+  .travellers { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .travellers label { font-size:12px; margin-top:6px; line-height:1.3; text-align:center; }
+  .travellers input { text-align:center; padding:8px 4px; }
+  button { padding:10px 16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; cursor:pointer; min-height:42px; }
+  button:hover:not(:disabled) { background:var(--soft); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; width:100%; font-size:17px; min-height:48px; }
+  button.primary:hover:not(:disabled) { filter:brightness(1.08); background:var(--accent); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  .link { background:none; border:none; color:var(--accent); padding:0; min-height:0; text-decoration:underline; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .chips button { border-radius:999px; padding:5px 14px; min-height:0; font-size:14px; }
+  #err { margin-top:12px; padding:10px 12px; border-radius:8px; background:rgba(185,28,28,.1); border:1px solid var(--bad); color:var(--bad); font-size:14px; }
+  #err:empty { display:none; }
+  .note { color:var(--mute); font-size:13px; margin:12px 0 0; }
+  /* progress */
+  .progress { height:10px; background:var(--soft); border-radius:999px; overflow:hidden; margin:8px 0 14px; }
+  .progress div { height:100%; width:0; background:var(--accent); transition:width .5s; }
+  .statusline { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:15px; }
+  #stage { font-weight:600; } #elapsed { color:var(--mute); font-variant-numeric:tabular-nums; }
+  .agents { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:10px; }
+  .agent { border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.35; }
+  .agent small { display:block; color:var(--mute); font-size:13px; }
+  .agent.working { border-color:var(--warn); background:rgba(180,83,9,.07); } .agent.working small { color:var(--warn); font-weight:600; }
+  .agent.done { border-color:var(--ok); } .agent.done small { color:var(--ok); font-weight:600; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--line); margin-right:8px; }
   .working .dot { background:var(--warn); animation:pulse 1s infinite; } .done .dot { background:var(--ok); }
-  @keyframes pulse { 50% { opacity:.3; } }
-  #log { max-height:180px; overflow:auto; font:12px/1.6 ui-monospace,Consolas,monospace; color:var(--mute); }
-  #log .message { color:var(--ink); white-space:pre-wrap; margin:6px 0; font:13px/1.5 system-ui,sans-serif; }
-  #log .error { color:var(--bad); }
-  .day { border-left:3px solid var(--accent); padding:2px 0 2px 12px; margin-bottom:12px; }
-  .day b { display:block; }
-  .bar { display:grid; grid-template-columns:90px 1fr 80px; align-items:center; gap:10px; margin:6px 0; font-size:13px; }
-  .track { background:var(--bg); border-radius:5px; height:12px; overflow:hidden; }
-  .fill { height:100%; background:var(--accent); }
-  .total { margin-top:10px; font-weight:600; }
-  .over { color:var(--bad); } .under { color:var(--ok); }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
-  .tabs button { padding:4px 10px; font-size:13px; } .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  #err { color:var(--bad); font-size:13px; margin-top:8px; min-height:1em; }
-  .banner { padding:10px 14px; border-radius:8px; background:rgba(217,119,6,.12); border:1px solid var(--warn); margin-bottom:16px; }
-  ul.plain { margin:0; padding-left:18px; } .mute { color:var(--mute); font-size:13px; }
-  a.dl { display:inline-block; margin-right:8px; padding:8px 12px; border:1px solid var(--accent); border-radius:7px; color:var(--accent); text-decoration:none; }
-  .chat { display:flex; gap:8px; } .chat input { flex:1; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  details > summary { cursor:pointer; font-weight:700; font-size:18px; list-style:none; }
+  details > summary::before { content:"▸ "; } details[open] > summary::before { content:"▾ "; }
+  #log { max-height:240px; overflow:auto; margin-top:12px; font-size:14px; line-height:1.7; }
+  #log div { padding:1px 0; } #log .t { color:var(--mute); font-variant-numeric:tabular-nums; margin-right:8px; }
+  #log .tool { color:var(--mute); } #log .error { color:var(--bad); font-weight:600; }
+  #log .message { background:var(--soft); border-radius:8px; padding:8px 12px; margin:6px 0; white-space:pre-wrap; }
+  /* result */
+  .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--soft); border-radius:10px; padding:12px 16px; }
+  .stat span { display:block; font-size:13px; color:var(--mute); } .stat b { font-size:22px; }
+  .stat .over { color:var(--bad); } .stat .under { color:var(--ok); }
+  .day { border-left:4px solid var(--accent); background:var(--soft); border-radius:0 10px 10px 0; padding:10px 16px; margin-bottom:12px; }
+  .day b { display:block; margin-bottom:2px; }
+  .bar { display:grid; grid-template-columns:100px 1fr 90px; align-items:center; gap:12px; margin:8px 0; font-size:15px; text-transform:capitalize; }
+  .bar span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .track { background:var(--soft); border-radius:6px; height:14px; overflow:hidden; } .fill { height:100%; background:var(--accent); border-radius:6px; }
+  .total { margin-top:14px; font-weight:700; } .over { color:var(--bad); } .under { color:var(--ok); }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .tabs button { padding:6px 14px; min-height:0; border-radius:999px; }
+  .tabs button.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  #detail ul { margin:0; padding-left:0; list-style:none; }
+  #detail li { padding:8px 0 8px 26px; border-bottom:1px solid var(--line); position:relative; }
+  #detail li:last-child { border-bottom:0; }
+  #detail li::before { content:"•"; position:absolute; left:8px; color:var(--accent); font-weight:700; }
+  #detail .more { margin-top:10px; }
+  #detail .group { background:var(--soft); border-radius:10px; padding:10px 16px; margin-bottom:10px; }
+  #detail .group h3 { color:var(--ink); text-transform:capitalize; margin-bottom:2px; }
+  #detail .group p { margin:0; }
+  #detail a { color:var(--accent); word-break:break-all; }
+  #detail .lead { font-size:17px; font-weight:600; margin:0 0 6px; }
+  ul.plain { margin:0; padding-left:22px; } ul.plain li { margin-bottom:6px; }
+  a.dl { display:inline-block; margin:0 10px 8px 0; padding:10px 16px; border:1px solid var(--accent); border-radius:8px; color:var(--accent); text-decoration:none; font-weight:600; }
+  a.dl:hover { background:var(--soft); }
+  .chat { display:flex; gap:10px; } .chat input { flex:1; } .chat button { width:auto; }
+  .banner { padding:14px 18px; border-radius:var(--r); background:rgba(180,83,9,.12); border:1px solid var(--warn); margin-bottom:20px; }
+  .banner button { margin:8px 8px 0 0; }
+  .empty { text-align:center; color:var(--mute); padding:26px 10px; }
+  .empty b { display:block; color:var(--ink); font-size:18px; margin-bottom:4px; }
+  .mute { color:var(--mute); font-size:14px; }
+
+  /* ---- colour: one hue per agent / category, reused across the page ---- */
+  :root { --c-coord:#6d4ad8; --c-dest:#1f6fd6; --c-trans:#d9650f; --c-stay:#c72f7b; --c-food:#238a3d; --c-act:#b88a00; --c-rev:#d23d3d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --c-coord:#a48bff; --c-dest:#6fb0ff; --c-trans:#ff9a52; --c-stay:#ff7ab8; --c-food:#5bd67a; --c-act:#f2c94c; --c-rev:#ff7b7b; }
+  }
+  .tint { --mix:14%; }
+  body { background:linear-gradient(180deg, color-mix(in srgb, var(--c-dest) 7%, var(--bg)) 0, var(--bg) 340px); }
+  header { border-bottom:0; position:relative; }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+    background:linear-gradient(90deg,var(--c-coord),var(--c-dest),var(--c-food),var(--c-act),var(--c-trans),var(--c-stay),var(--c-rev)); }
+  header h1 { background:linear-gradient(90deg,var(--c-coord),var(--c-dest)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card { border-top:4px solid var(--c-dest); }
+  .card:has(#progress), .card:has(#agents) { border-top-color:var(--c-coord); }
+  #changebox { border-top-color:var(--c-stay); }
+  #result > .card:nth-child(1) { border-top-color:var(--c-trans); }
+  #result > .card:nth-child(2) { border-top-color:var(--c-food); }
+  #result > .card:nth-child(3) { border-top-color:var(--c-coord); }
+  #result > .card:nth-child(4) { border-top-color:var(--c-rev); }
+  #result > .card:nth-child(5) { border-top-color:var(--c-act); }
+  form.card { border-top-color:var(--c-dest); }
+  legend { color:var(--c-dest); }
+  fieldset:nth-of-type(2) legend { color:var(--c-food); }
+  fieldset:nth-of-type(3) legend { color:var(--c-stay); }
+  fieldset:nth-of-type(4) legend { color:var(--c-trans); }
+  button.primary { background:linear-gradient(135deg,var(--c-dest),var(--c-coord)); border-color:transparent; color:#fff; }
+  button.primary:hover:not(:disabled) { background:linear-gradient(135deg,var(--c-dest),var(--c-coord)); }
+  .chips button:nth-child(1) { border-color:var(--c-food); color:var(--c-food); }
+  .chips button:nth-child(2) { border-color:var(--c-dest); color:var(--c-dest); }
+  .chips button:nth-child(3) { border-color:var(--c-trans); color:var(--c-trans); }
+  .chips button:nth-child(4) { border-color:var(--c-stay); color:var(--c-stay); }
+  .progress div { background:linear-gradient(90deg,var(--c-dest),var(--c-food)); }
+  /* agents */
+  .agent { --ac:var(--c-coord); border-left:5px solid var(--ac); }
+  .agent:nth-child(1) { --ac:var(--c-coord); } .agent:nth-child(2) { --ac:var(--c-dest); }
+  .agent:nth-child(3) { --ac:var(--c-trans); } .agent:nth-child(4) { --ac:var(--c-stay); }
+  .agent:nth-child(5) { --ac:var(--c-food); }  .agent:nth-child(6) { --ac:var(--c-act); }
+  .agent:nth-child(7) { --ac:var(--c-rev); }
+  .agent .dot { background:color-mix(in srgb, var(--ac) 35%, var(--line)); }
+  .agent.working { border-color:var(--ac); background:color-mix(in srgb, var(--ac) 14%, var(--card)); }
+  .agent.working .dot, .agent.done .dot { background:var(--ac); }
+  .agent.working small { color:var(--ac); } .agent.done { border-color:var(--ac); background:color-mix(in srgb, var(--ac) 8%, var(--card)); }
+  .agent.done small { color:var(--ok); }
+  /* result */
+  .stat:nth-child(1) { background:color-mix(in srgb, var(--c-dest) 14%, var(--card)); } .stat:nth-child(1) b { color:var(--c-dest); }
+  .stat:nth-child(2) { background:color-mix(in srgb, var(--c-trans) 14%, var(--card)); } .stat:nth-child(2) b { color:var(--c-trans); }
+  .stat:nth-child(3) { background:color-mix(in srgb, var(--c-food) 14%, var(--card)); }
+  .day { --dc:var(--c-dest); border-left-color:var(--dc); background:color-mix(in srgb, var(--dc) 9%, var(--card)); }
+  .day b { color:var(--dc); }
+  .day:nth-child(5n+2) { --dc:var(--c-trans); } .day:nth-child(5n+3) { --dc:var(--c-food); }
+  .day:nth-child(5n+4) { --dc:var(--c-stay); } .day:nth-child(5n+5) { --dc:var(--c-coord); }
+  #costs .bar:nth-child(1) .fill { background:var(--c-trans); } #costs .bar:nth-child(2) .fill { background:var(--c-stay); }
+  #costs .bar:nth-child(3) .fill { background:var(--c-food); }  #costs .bar:nth-child(4) .fill { background:var(--c-act); }
+  #costs .bar:nth-child(5) .fill { background:var(--c-coord); }
+  .tabs button.on { background:linear-gradient(135deg,var(--c-dest),var(--c-coord)); border-color:transparent; color:#fff; }
+  .tabs button:not(.on) { border-color:color-mix(in srgb, var(--c-dest) 40%, var(--line)); }
+  #detail li::before { color:var(--c-trans); }
+  #detail .group { border-left:4px solid var(--c-stay); }
+  #detail .group:nth-child(2n) { border-left-color:var(--c-food); } #detail .group:nth-child(3n) { border-left-color:var(--c-act); }
+  #issues li::marker { color:var(--c-rev); }
+  a.dl:nth-child(1) { border-color:var(--c-coord); color:var(--c-coord); } a.dl:nth-child(2) { border-color:var(--c-food); color:var(--c-food); }
+  #log .tool { color:var(--c-coord); } #log .message { border-left:4px solid var(--c-dest); }
+  .empty b { color:var(--c-coord); }
 </style>
 </head>
 <body>
-<header><h1>Travel Planner</h1><span>A team of specialist agents plans your trip</span></header>
+<header><h1>Travel Planner</h1><p>Tell us about your trip. A team of specialist agents researches and plans it.</p></header>
 <main>
   <section>
     <form id="form" class="card" autocomplete="off">
-      <h2>Trip details</h2>
-      <label>Start from an example</label>
+      <h2>Your trip</h2>
+      <label for="preset">Start from an example <span class="hint">Every field below can be changed.</span></label>
       <select id="preset"></select>
-      <div class="row"><div><label>From</label><input name="origin"></div>
-        <div><label>Destination (or "suggest")</label><input name="destination"></div></div>
-      <div class="row"><div><label>Start date</label><input type="date" name="start_date"></div>
-        <div><label>End date</label><input type="date" name="end_date"></div></div>
-      <div class="row"><div><label>Total budget</label><input type="number" min="1" name="budget"></div>
-        <div><label>Currency</label><input name="currency" maxlength="3"></div></div>
-      <label>Travellers</label>
-      <div class="row3" id="travellers"></div>
-      <label>Transport preference</label><input name="transport_preference">
-      <label>Stay preference</label><input name="stay_preference">
-      <label>Dietary needs / allergies</label><input name="diet">
-      <label>Interests</label><input name="interests">
-      <label>Pace</label>
-      <select name="pace"><option>relaxed</option><option>balanced</option><option>packed</option></select>
+
+      <fieldset style="margin-top:18px">
+        <legend>Where and when</legend>
+        <div class="row">
+          <div><label for="origin">Travelling from</label><input id="origin" name="origin" required></div>
+          <div><label for="destination">Destination <span class="hint">or type "suggest"</span></label><input id="destination" name="destination" required></div>
+        </div>
+        <div class="row">
+          <div><label for="start_date">Start date</label><input id="start_date" type="date" name="start_date" required></div>
+          <div><label for="end_date">End date</label><input id="end_date" type="date" name="end_date" required></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Budget</legend>
+        <div class="row">
+          <div><label for="budget">Total for the whole group</label><input id="budget" type="number" min="1" name="budget" required></div>
+          <div><label for="currency">Currency <span class="hint">3 letters, e.g. USD</span></label><input id="currency" name="currency" maxlength="3" required></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Who is going <span class="hint">Number of people in each age group</span></legend>
+        <div class="travellers" id="travellers"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Preferences</legend>
+        <label for="transport_preference">Transport</label><input id="transport_preference" name="transport_preference" placeholder="e.g. train, short flights">
+        <label for="stay_preference">Where to stay</label><input id="stay_preference" name="stay_preference" placeholder="e.g. apartment, hotel with a lift">
+        <label for="diet">Dietary needs or allergies</label><input id="diet" name="diet" placeholder="e.g. vegetarian, nut allergy">
+        <label for="interests">Interests</label><input id="interests" name="interests" placeholder="e.g. beaches, history, food">
+        <label for="pace">Pace</label>
+        <select id="pace" name="pace"><option>relaxed</option><option>balanced</option><option>packed</option></select>
+      </fieldset>
+
       <button class="primary" id="go" type="submit">Plan my trip</button>
-      <div id="err"></div>
-      <p class="mute">Each plan is billed to your API account (capped at <span id="cap"></span> per trip).
+      <div id="err" role="alert"></div>
+      <p class="note">Each plan uses your API account (capped at <span id="cap"></span> per trip) and takes a few minutes.
         <button type="button" class="link" id="defaults">Reset to default values</button></p>
     </form>
   </section>
 
-  <section>
+  <section aria-live="polite">
     <div class="banner" id="approve" hidden>
       <b>The agents want to run <span id="tool"></span></b>
       <div class="mute" id="toolin"></div>
-      <button id="yes">Allow</button> <button id="no">Deny</button>
+      <button id="yes">Allow</button><button id="no">Deny</button>
     </div>
-    <div class="card"><h2>Agents</h2><div class="agents" id="agents"></div></div>
-    <div class="card"><h2>Activity</h2><div id="log"><span class="mute">Nothing yet. Fill in the form and press Plan my trip.</span></div></div>
+
+    <div class="card" id="empty">
+      <div class="empty"><b>Ready when you are</b>The form on the left has example values filled in. Change them or just press Plan my trip.</div>
+    </div>
+
+    <div class="card" id="progresscard" hidden>
+      <h2>Progress</h2>
+      <div class="statusline"><span id="stage"></span><span id="elapsed"></span></div>
+      <div class="progress" role="progressbar" id="pbar"><div id="pfill"></div></div>
+      <div class="agents" id="agents"></div>
+    </div>
+
+    <div class="card">
+      <details open id="logbox"><summary>Activity</summary>
+        <div id="log"><span class="mute">Nothing yet.</span></div>
+      </details>
+    </div>
 
     <div id="result" hidden>
-      <div class="card"><h2 id="dest"></h2><div id="days"></div></div>
+      <div class="card">
+        <h2 id="dest"></h2>
+        <div class="summary" id="summary"></div>
+        <div id="days"></div>
+      </div>
       <div class="card"><h2>Estimated cost vs budget</h2><div id="costs"></div></div>
       <div class="card"><h2>Details</h2><div class="tabs" id="tabs"></div><div id="detail"></div></div>
-      <div class="card"><h2>Open issues to check yourself</h2><ul class="plain" id="issues"></ul></div>
-      <div class="card"><h2>Downloads</h2><div id="files"></div>
-        <p class="mute" id="spent"></p></div>
+      <div class="card"><h2>Please check these yourself</h2><ul class="plain" id="issues"></ul></div>
+      <div class="card"><h2>Download</h2><div id="files"></div><p class="mute" id="spent"></p></div>
     </div>
 
     <div class="card" id="changebox" hidden>
-      <h2>Ask for changes</h2>
-      <form class="chat" id="change"><input id="changetext" placeholder="e.g. make it cheaper, swap day 3 for a beach day"><button class="primary" style="width:auto;margin:0" id="send">Send</button></form>
+      <h2>Want something different?</h2>
+      <div class="chips" id="chips"></div>
+      <form class="chat" id="change"><input id="changetext" aria-label="Describe a change" placeholder="Describe a change, e.g. swap day 3 for a beach day"><button class="primary" id="send">Send</button></form>
     </div>
   </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const form = $("form");
-let data, state = {}, tab = "destination", defaultsTrip;
+const AGES = {infants:"0–2", children:"3–12", teens:"13–17", adults:"18–64", seniors:"65+"};
+const SUGGESTIONS = ["Make it cheaper", "More relaxed pace", "Add a day trip", "Swap a day for the beach"];
+let data, state = {}, tab = "destination", defaultsTrip, startedAt = null, shown = "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const money = (n, c) => (c ? c + " " : "") + Math.round(n).toLocaleString();
+const nice = k => k.replace(/_/g, " ");
+const ICONS = {destination:"🧭", transport:"🚆", stay:"🏨", food:"🍽️", activities:"🎟️", "age notes":"👪", sources:"🔗"};
+const LABELS = {destination:"Destination", transport:"Transport", stay:"Stay", food:"Food", activities:"Activities", "age notes":"Who it suits", sources:"Sources"};
+const SHOW = 4;
+let expanded = {};
+// Break a paragraph into short points, one per sentence.
+const points = text => String(text || "").split(/(?<=[.!?])\s+(?=[A-Z0-9(~£€$])/).map(x => x.trim()).filter(Boolean);
 
 function fill(t) {
   for (const k of Object.keys(t)) if (form.elements[k]) form.elements[k].value = t[k];
@@ -137,16 +290,18 @@ async function post(url, body) {
 async function init() {
   data = await (await fetch("/api/defaults")).json();
   defaultsTrip = data.default;
-  const ages = {infants:"0-2", children:"3-12", teens:"13-17", adults:"18-64", seniors:"65+"};
-  $("travellers").innerHTML = Object.entries(ages).map(([g, a]) =>
-    `<div><label>${g}<br>${a}</label><input type="number" min="0" name="t_${g}"></div>`).join("");
+  $("travellers").innerHTML = Object.entries(AGES).map(([g, a]) =>
+    `<div><label for="t_${g}">${g[0].toUpperCase() + g.slice(1)}<br>${a}</label><input id="t_${g}" type="number" min="0" name="t_${g}"></div>`).join("");
   $("preset").innerHTML = `<option value="">Default trip</option>` +
     Object.keys(data.presets).map(k => `<option>${esc(k)}</option>`).join("") +
     `<option value="__blank">Blank (my own)</option>`;
   $("agents").innerHTML = data.agents.map(a => `<div class="agent" data-a="${esc(a)}"><span class="dot"></span>${esc(a)}<small>waiting</small></div>`).join("");
+  $("chips").innerHTML = SUGGESTIONS.map(s => `<button type="button">${esc(s)}</button>`).join("");
+  for (const b of $("chips").children) b.onclick = () => { $("changetext").value = b.textContent; $("changetext").focus(); };
   fill(defaultsTrip);
   poll();
   setInterval(poll, 1500);
+  setInterval(tick, 1000);
 }
 $("preset").onchange = e => {
   const v = e.target.value;
@@ -156,69 +311,112 @@ $("preset").onchange = e => {
       transport_preference:"", stay_preference:"", diet:"", interests:"", pace:"balanced"});
   } else fill(v ? data.presets[v] : defaultsTrip);
 };
-$("defaults").onclick = () => { $("preset").value = ""; fill(defaultsTrip); };
+$("defaults").onclick = () => { $("preset").value = ""; fill(defaultsTrip); $("err").textContent = ""; };
 
 form.onsubmit = async e => {
   e.preventDefault(); $("err").textContent = "";
-  try { await post("/api/plan", read()); poll(); } catch (x) { $("err").textContent = x.message; }
+  try { startedAt = Date.now(); await post("/api/plan", read()); poll(); }
+  catch (x) { startedAt = null; $("err").textContent = x.message; }
 };
 $("change").onsubmit = async e => {
   e.preventDefault();
   const text = $("changetext").value.trim(); if (!text) return;
-  try { await post("/api/change", {text}); $("changetext").value = ""; poll(); } catch (x) { $("err").textContent = x.message; }
+  try { startedAt = Date.now(); await post("/api/change", {text}); $("changetext").value = ""; poll(); }
+  catch (x) { $("err").textContent = x.message; }
 };
 $("yes").onclick = () => post("/api/approve", {allow:true});
 $("no").onclick = () => post("/api/approve", {allow:false});
 
+function tick() {
+  if (state.status === "running" && startedAt) {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $("elapsed").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} elapsed`;
+  }
+}
 async function poll() {
   try { state = await (await fetch("/api/state")).json(); } catch { return; }
   render();
 }
 function render() {
   const running = state.status === "running";
+  if (running && !startedAt) startedAt = Date.now();
   $("go").disabled = running; $("go").textContent = running ? "Planning…" : "Plan my trip";
   $("cap").textContent = "$" + state.budget.toFixed(2);
   $("approve").hidden = !state.pending;
   if (state.pending) { $("tool").textContent = state.pending.tool; $("toolin").textContent = state.pending.input; }
+
+  const names = Object.keys(state.agents), done = names.filter(n => state.agents[n] === "done").length;
+  const working = names.filter(n => state.agents[n] === "working");
   for (const el of document.querySelectorAll(".agent")) {
     const s = state.agents[el.dataset.a] || "waiting";
-    el.className = "agent " + s; el.querySelector("small").textContent = s;
+    el.className = "agent " + s; el.querySelector("small").textContent = {waiting:"waiting", working:"working…", done:"finished"}[s];
   }
-  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  const active = running || state.events.length > 0;
+  $("progresscard").hidden = !active; $("empty").hidden = active || !!state.plan;
+  $("pfill").style.width = (state.status === "done" ? 100 : Math.max(5, done / names.length * 100)) + "%";
+  $("pbar").setAttribute("aria-valuenow", done); $("pbar").setAttribute("aria-valuemax", names.length);
+  $("stage").textContent = state.status === "done" ? "Finished. Your plan is below."
+    : state.status === "error" ? "Something went wrong."
+    : working.length ? `${done} of ${names.length} finished. Now working: ${working.join(", ")}`
+    : "Starting the team…";
+  if (!running) $("elapsed").textContent = state.status === "done" && startedAt ? "" : $("elapsed").textContent;
+
+  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
   if (state.events.length) {
     log.innerHTML = state.events.map(e => {
+      const t = `<span class="t">${e.t}</span>`;
       if (e.kind === "message") return `<div class="message">${esc(e.text)}</div>`;
-      const verb = {started:"started", task:"given a task", reply:"replied", error:"error"}[e.kind];
-      return `<div class="${e.kind === "error" ? "error" : ""}">${e.t}  ${e.kind === "error" ? esc(e.text) : esc(e.text) + " " + verb}</div>`;
+      if (e.kind === "tool") return `<div class="tool">${t}🔧 ${esc(e.text)}</div>`;
+      if (e.kind === "error") return `<div class="error">${t}${esc(e.text)}</div>`;
+      const verb = {started:"started work", task:"was given a task", reply:"sent its reply"}[e.kind];
+      return `<div>${t}${esc(e.text)} ${verb}</div>`;
     }).join("");
     if (atEnd) log.scrollTop = log.scrollHeight;
   }
-  if (state.error) $("err").textContent = state.error;
+  $("err").textContent = state.error || (state.status === "idle" || running ? $("err").textContent : "");
   $("changebox").hidden = state.status !== "done" && !running;
   $("send").disabled = running;
   const p = state.plan;
   $("result").hidden = !p;
   if (p) renderPlan(p);
 }
-let shown = "";
+function detailHtml(k, content) {
+  if (k === "sources") {
+    return "<ul>" + content.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a></li>`).join("") + "</ul>";
+  }
+  if (k === "age notes") {
+    return Object.entries(content).map(([g, t]) =>
+      `<div class="group"><h3>${esc(g)} (${esc(AGES[g] || "")})</h3><p>${esc(t)}</p></div>`).join("");
+  }
+  const items = points(content), open = expanded[k], list = open ? items : items.slice(0, SHOW);
+  return "<ul>" + list.map(i => `<li>${esc(i)}</li>`).join("") + "</ul>" +
+    (items.length > SHOW ? `<button class="more" type="button">${open ? "Show less" : `Show ${items.length - SHOW} more`}</button>` : "");
+}
 function renderPlan(p) {
-  const key = JSON.stringify(p) + state.files.join() + state.cost;
+  const key = JSON.stringify(p) + state.files.join() + state.cost + tab;
   if (key === shown) return; shown = key;
+  const budget = Number(form.elements.budget.value) || 0, total = p.total_estimated_cost || 0, over = total > budget;
   $("dest").textContent = "Itinerary · " + p.destination;
-  $("days").innerHTML = (p.days || []).map((d, i) => `<div class="day"><b>Day ${i + 1} · ${esc(d.date)}</b>${esc(d.plan)}</div>`).join("");
+  const days = p.days || [];
+  $("summary").innerHTML =
+    `<div class="stat"><span>Length</span><b>${days.length} day${days.length === 1 ? "" : "s"}</b></div>` +
+    `<div class="stat"><span>Estimated cost</span><b>${money(total, p.currency)}</b></div>` +
+    `<div class="stat"><span>${over ? "Over budget by" : "Under budget by"}</span><b class="${over ? "over" : "under"}">${money(Math.abs(budget - total), p.currency)}</b></div>`;
+  $("days").innerHTML = days.map((d, i) => `<div class="day"><b>Day ${i + 1} · ${esc(d.date)}</b>${esc(d.plan)}</div>`).join("");
   const costs = p.costs || {}, max = Math.max(...Object.values(costs), 1);
-  const budget = Number(form.elements.budget.value) || 0, total = p.total_estimated_cost || 0;
   $("costs").innerHTML = Object.entries(costs).map(([k, v]) =>
-    `<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><span>${money(v)}</span></div>`).join("") +
-    `<div class="total ${total > budget ? "over" : "under"}">Total ${money(total, p.currency)} of ${money(budget, p.currency)} budget · ` +
-    (total > budget ? `over by ${money(total - budget, p.currency)}` : `${money(budget - total, p.currency)} to spare`) + `</div>`;
+    `<div class="bar"><span>${esc(nice(k))}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><span>${money(v)}</span></div>`).join("") +
+    `<div class="total ${over ? "over" : "under"}">Total ${money(total, p.currency)} of ${money(budget, p.currency)} budget · ` +
+    (over ? `over by ${money(total - budget, p.currency)}` : `${money(budget - total, p.currency)} to spare`) + `</div>`;
   const secs = {...(p.sections || {})};
-  if (p.age_group_notes) secs["age notes"] = Object.entries(p.age_group_notes).map(([g, t]) => g.toUpperCase() + "\n" + t).join("\n\n");
-  if (p.sources && p.sources.length) secs.sources = p.sources.join("\n");
+  if (p.age_group_notes && Object.keys(p.age_group_notes).length) secs["age notes"] = p.age_group_notes;
+  if (p.sources && p.sources.length) secs.sources = p.sources;
   if (!secs[tab]) tab = Object.keys(secs)[0];
-  $("tabs").innerHTML = Object.keys(secs).map(k => `<button class="${k === tab ? "on" : ""}" data-k="${esc(k)}">${esc(k)}</button>`).join("");
-  $("detail").style.whiteSpace = "pre-wrap"; $("detail").textContent = secs[tab] || "";
-  for (const b of $("tabs").children) b.onclick = () => { tab = b.dataset.k; shown = ""; renderPlan(p); };
+  $("tabs").innerHTML = Object.keys(secs).map(k => `<button class="${k === tab ? "on" : ""}" data-k="${esc(k)}">${ICONS[k] || ""} ${esc(LABELS[k] || nice(k))}</button>`).join("");
+  $("detail").innerHTML = detailHtml(tab, secs[tab]);
+  for (const b of $("tabs").children) b.onclick = () => { tab = b.dataset.k; renderPlan(p); };
+  const more = $("detail").querySelector(".more");
+  if (more) more.onclick = () => { expanded[tab] = !expanded[tab]; shown = ""; renderPlan(p); };
   $("issues").innerHTML = (p.open_issues || []).map(i => `<li>${esc(i)}</li>`).join("") || "<li>None reported</li>";
   $("files").innerHTML = state.files.map(f => `<a class="dl" href="/files/${encodeURIComponent(f)}">${esc(f)}</a>`).join("");
   $("spent").textContent = `API cost so far: $${state.cost.toFixed(2)} of $${state.budget.toFixed(2)} · session ${state.session}`;

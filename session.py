@@ -13,16 +13,26 @@ def terminal_emit(kind, text):
     if kind == "message":
         print(f"\n{text}\n", flush=True)
     else:
-        label = {"started": "[started]  ", "task": "[task  ->] ", "reply": "[<- reply] ",
+        label = {"tool": "[tool]     ", "started": "[started]  ", "task": "[task  ->] ", "reply": "[<- reply] ",
                  "error": "[error]    "}[kind]
         print(f"  {label}{text}", flush=True)
+
+
+def describe_tool(event):
+    """One readable line for a tool call, such as 'web_search: flights london barcelona'."""
+    args = getattr(event, "input", None) or {}
+    detail = ""
+    if isinstance(args, dict):
+        detail = next((str(args[k]) for k in ("query", "url", "command", "path", "file_path", "pattern")
+                       if k in args), "")
+    return f"{event.name}: {detail[:120]}" if detail else str(event.name)
 
 
 class TripSession:
     def __init__(self, client, title, approve=lambda call: False, emit=None):
         """approve(call) decides tool calls the server pauses on. By default they are denied.
 
-        emit(kind, text) receives progress: kind is started, task, reply, message or error.
+        emit(kind, text) receives progress: kind is started, task, reply, tool, message or error.
         By default it prints to the terminal.
         """
         self.emit = emit or terminal_emit
@@ -90,6 +100,8 @@ class TripSession:
             for block in event.content:
                 if block.type == "text":
                     self.emit("message", block.text)
+        elif kind in TOOL_USE and event.evaluated_permission != "ask":
+            self.emit("tool", describe_tool(event))
         elif kind in TOOL_USE and event.evaluated_permission == "ask" and event.id not in self.closed:
             result = "allow" if self.approve(event) else "deny"
             self.client.beta.sessions.events.send(self.id, events=[{
